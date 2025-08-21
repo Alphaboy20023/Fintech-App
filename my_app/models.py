@@ -143,15 +143,25 @@ class Transaction(TimeStampField):
     def __str__(self):
         return f'{self.sender} sent ${ self.amount} to {self.receiver} '
     
+    
+    
 LocationChoices = {
     "IKEJA":"ikeja"
-}    
+} 
+
+FeedStatusCoices = {
+    "REPORTED":"reported",
+    "INVESTIGATING":"investigating",
+    "FINISHED":"finished"
+}   
     
 class Feed(TimeStampField):
     user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, blank=True)
     title = models.CharField(max_length=50)
     content = models.CharField(max_length=500)
     location = models.CharField(choices=LocationChoices, max_length=500)
+    incident = models.CharField(max_length=200)
+    status = models.CharField(choices=FeedStatusCoices, max_length=200)
     
     def __str__(self):
         return f'{self.title} by {self.user}' 

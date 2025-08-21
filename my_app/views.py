@@ -2,7 +2,7 @@ from django.shortcuts import render
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from .serializer import TransactionSerializer, UserSerializer, BalanceSerializer, FeedSerializer
+from .serializer import RegisterUserSerializer, TransactionSerializer, UserSerializer, BalanceSerializer, FeedSerializer
 from .models import Transaction, Wallet, Feed
 
 
@@ -16,7 +16,7 @@ from .models import Transaction, Wallet, Feed
 class RegisterView(APIView):
     
     def post(self, request):
-        serializer = UserSerializer (data = request.data)
+        serializer = RegisterUserSerializer(data = request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
         
@@ -30,8 +30,8 @@ class TransactionView(APIView):
     
     def post(self, request):
         serializer = TransactionSerializer (data = request.data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
+        if serializer.is_valid(raise_exception=True):
+            serializer.save()
         
         return Response(serializer.data)
     

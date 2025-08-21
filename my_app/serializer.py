@@ -34,7 +34,6 @@ class RegisterUserSerializer(serializers.ModelSerializer):
             
         }            
 
-
     def create(self, validated_data):
         user = CustomUser.objects.create(
         email = validated_data['email'], name = validated_data['name'])
@@ -55,21 +54,22 @@ class LoginSerializer(serializers.ModelSerializer):
 class TransactionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Transaction
-        fields = '__all__'
+        fields = ['sender','receiver','amount','id']
         
     def validate(self, data):
-        if data['sender'] == data ['receiver']:
-            return serializers.ValidationError('sender cannot be the receiver')
+        if data['sender'] == data['receiver']:
+            raise serializers.ValidationError('sender cannot be the receiver')
         
         sender_wallet = Wallet.objects.get(user=data['sender'])
         
         if sender_wallet.balance < data['amount']:
-            return serializers.ValidationError('insufficient balance')
+            raise serializers.ValidationError('insufficient balance')
         
         return data
         
-    def create(self, validate_data):
-        transaction = Transaction.objects.create(**validate_data)
+    def create(self, validated_data):
+        validated_data['type'] = "CREDIT"
+        transaction = Transaction.objects.create(**validated_data)
         transaction.save()
         
         return transaction  
